@@ -1,0 +1,899 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>ADLD – Applied Digital Logic Design Quiz</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#060910;
+  --surface:#0e1525;
+  --surface2:#131d30;
+  --border:rgba(255,255,255,0.07);
+  --text:#f1f5f9;
+  --muted:#64748b;
+  --u1:#f97316; --u1d:rgba(249,115,22,.13);
+  --u2:#06b6d4; --u2d:rgba(6,182,212,.13);
+  --u3:#8b5cf6; --u3d:rgba(139,92,246,.13);
+  --u4:#10b981; --u4d:rgba(16,185,129,.13);
+  --u5:#f43f5e; --u5d:rgba(244,63,94,.13);
+  --green:#10b981; --red:#ef4444;
+  --acc:#38bdf8;
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+html,body{height:100%;background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;overflow-x:hidden;}
+
+/* ORBS */
+.orb{position:fixed;border-radius:50%;filter:blur(100px);pointer-events:none;z-index:0;}
+.orb1{width:340px;height:340px;background:rgba(249,115,22,.05);top:-100px;right:-100px;}
+.orb2{width:280px;height:280px;background:rgba(139,92,246,.05);bottom:-70px;left:-70px;}
+.orb3{width:200px;height:200px;background:rgba(6,182,212,.04);top:45%;left:45%;}
+
+/* SCREENS */
+.screen{display:none;min-height:100vh;position:relative;z-index:1;}
+.screen.active{display:flex;flex-direction:column;}
+
+/* ═══════════ WELCOME ═══════════ */
+#s-welcome{padding:20px 16px 40px;align-items:center;}
+
+.brand{text-align:center;margin-bottom:22px;padding-top:10px;}
+.brand-icon{font-size:56px;display:block;margin-bottom:6px;animation:float 3s ease-in-out infinite;}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}
+.brand-title{font-family:'Syne',sans-serif;font-size:1.45rem;font-weight:800;
+  background:linear-gradient(135deg,#f97316,#06b6d4,#8b5cf6);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;line-height:1.2;}
+.brand-sub{font-size:.75rem;color:var(--muted);letter-spacing:2px;text-transform:uppercase;margin-top:5px;}
+.brand-course{font-size:.8rem;color:rgba(241,245,249,.45);margin-top:6px;}
+
+.name-card{background:var(--surface);border:1px solid var(--border);border-radius:20px;
+  padding:18px 16px;width:100%;max-width:460px;margin-bottom:20px;
+  box-shadow:0 4px 28px rgba(0,0,0,.45);}
+.lbl{font-size:.68rem;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);margin-bottom:7px;}
+.name-inp{width:100%;background:rgba(255,255,255,.05);border:1.5px solid var(--border);
+  border-radius:12px;padding:13px 15px;color:#fff;font-family:'DM Sans',sans-serif;
+  font-size:.95rem;outline:none;transition:border .2s,box-shadow .2s;}
+.name-inp:focus{border-color:var(--acc);box-shadow:0 0 0 3px rgba(56,189,248,.1);}
+.name-inp::placeholder{color:var(--muted);}
+
+.sec-title{font-family:'Syne',sans-serif;font-size:.85rem;font-weight:700;color:var(--muted);
+  text-transform:uppercase;letter-spacing:1.5px;margin-bottom:12px;width:100%;max-width:460px;
+  display:flex;align-items:center;gap:8px;}
+.sec-title::after{content:'';flex:1;height:1px;background:var(--border);}
+
+.units-grid{display:flex;flex-direction:column;gap:10px;width:100%;max-width:460px;}
+
+.unit-card{background:var(--surface);border:1.5px solid var(--border);border-radius:16px;
+  padding:14px 15px;cursor:pointer;transition:all .22s;position:relative;overflow:hidden;
+  display:flex;align-items:center;gap:12px;box-shadow:0 2px 14px rgba(0,0,0,.3);}
+.unit-card::before{content:'';position:absolute;inset:0;opacity:0;transition:opacity .22s;}
+.unit-card:hover::before,.unit-card.sel::before{opacity:1;}
+.unit-card.u1::before{background:var(--u1d);}
+.unit-card.u2::before{background:var(--u2d);}
+.unit-card.u3::before{background:var(--u3d);}
+.unit-card.u4::before{background:var(--u4d);}
+.unit-card.u5::before{background:var(--u5d);}
+.unit-card.sel{border-width:2px;}
+.unit-card.u1.sel{border-color:var(--u1);}
+.unit-card.u2.sel{border-color:var(--u2);}
+.unit-card.u3.sel{border-color:var(--u3);}
+.unit-card.u4.sel{border-color:var(--u4);}
+.unit-card.u5.sel{border-color:var(--u5);}
+.u-icon{font-size:1.55rem;position:relative;flex-shrink:0;}
+.u-info{flex:1;position:relative;min-width:0;}
+.u-label{font-family:'Syne',sans-serif;font-size:.87rem;font-weight:700;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.u-meta{font-size:.69rem;color:var(--muted);margin-top:2px;}
+.u-check{width:22px;height:22px;border-radius:50%;border:2px solid rgba(255,255,255,.14);
+  display:flex;align-items:center;justify-content:center;font-size:.65rem;
+  transition:all .2s;flex-shrink:0;position:relative;}
+.unit-card.sel .u-check{background:currentColor;border-color:currentColor;color:#fff;}
+.unit-card.u1 .u-label,.unit-card.u1 .u-check{color:var(--u1);}
+.unit-card.u2 .u-label,.unit-card.u2 .u-check{color:var(--u2);}
+.unit-card.u3 .u-label,.unit-card.u3 .u-check{color:var(--u3);}
+.unit-card.u4 .u-label,.unit-card.u4 .u-check{color:var(--u4);}
+.unit-card.u5 .u-label,.unit-card.u5 .u-check{color:var(--u5);}
+
+.btn-start{width:100%;max-width:460px;margin-top:18px;padding:16px;border-radius:14px;border:none;
+  cursor:pointer;font-family:'Syne',sans-serif;font-size:1rem;font-weight:700;letter-spacing:.5px;
+  background:linear-gradient(135deg,#f97316,#8b5cf6);color:#fff;
+  box-shadow:0 4px 22px rgba(249,115,22,.3);transition:all .22s;}
+.btn-start:hover{transform:translateY(-2px);box-shadow:0 8px 30px rgba(249,115,22,.4);}
+.btn-start:disabled{opacity:.3;cursor:not-allowed;transform:none;box-shadow:none;}
+
+/* ═══════════ QUIZ ═══════════ */
+#s-quiz{padding:0;}
+.quiz-layout{display:flex;flex-direction:column;height:100vh;max-height:100vh;}
+
+.q-topbar{flex-shrink:0;padding:12px 14px 10px;
+  background:rgba(6,9,16,.97);backdrop-filter:blur(14px);
+  border-bottom:1px solid var(--border);
+  display:flex;align-items:center;gap:10px;}
+.q-player{font-size:.76rem;color:var(--muted);font-weight:500;white-space:nowrap;
+  overflow:hidden;text-overflow:ellipsis;max-width:45%;}
+.q-player b{color:var(--text);}
+.q-timer{margin-left:auto;font-family:'Syne',sans-serif;font-size:.92rem;font-weight:700;
+  padding:6px 13px;border-radius:20px;background:rgba(239,68,68,.1);
+  border:1px solid rgba(239,68,68,.2);color:#fff;
+  display:flex;align-items:center;gap:4px;transition:all .3s;white-space:nowrap;flex-shrink:0;}
+.q-timer.warn{background:rgba(239,68,68,.25);border-color:rgba(239,68,68,.6);
+  animation:tblink .7s ease-in-out infinite;}
+@keyframes tblink{0%,100%{opacity:1}50%{opacity:.5}}
+
+.q-progress{flex-shrink:0;padding:10px 14px 12px;background:var(--bg);}
+.prog-row{display:flex;justify-content:space-between;font-size:.7rem;color:var(--muted);margin-bottom:6px;}
+.prog-row span:last-child{font-weight:600;color:var(--text);}
+.prog-track{height:5px;background:rgba(255,255,255,.06);border-radius:5px;overflow:hidden;}
+.prog-fill{height:100%;border-radius:5px;transition:width .45s ease;}
+
+.q-body{flex:1;overflow-y:auto;padding:14px 14px 6px;}
+.q-unit-tag{display:inline-flex;align-items:center;gap:6px;font-size:.67rem;
+  letter-spacing:1.5px;text-transform:uppercase;font-weight:600;
+  border-radius:20px;padding:5px 12px;margin-bottom:10px;}
+.q-number{font-size:.68rem;color:var(--muted);letter-spacing:1px;margin-bottom:7px;
+  font-family:'Syne',sans-serif;}
+.q-text{font-size:.97rem;font-weight:500;line-height:1.65;margin-bottom:16px;color:var(--text);}
+
+.opts{display:flex;flex-direction:column;gap:9px;padding-bottom:14px;}
+.opt{display:flex;align-items:flex-start;gap:11px;padding:13px 13px;
+  border-radius:14px;border:1.5px solid rgba(255,255,255,.07);
+  background:rgba(255,255,255,.03);cursor:pointer;transition:all .2s;
+  text-align:left;color:var(--text);font-family:'DM Sans',sans-serif;
+  font-size:.88rem;line-height:1.45;width:100%;}
+.opt:active{transform:scale(.985);}
+.opt:not(:disabled):hover{border-color:rgba(56,189,248,.35);background:rgba(56,189,248,.06);}
+.opt-ltr{min-width:28px;height:28px;border-radius:50%;border:1.5px solid rgba(255,255,255,.14);
+  background:rgba(255,255,255,.05);display:flex;align-items:center;justify-content:center;
+  font-family:'Syne',sans-serif;font-size:.7rem;font-weight:700;flex-shrink:0;margin-top:1px;transition:all .2s;}
+.opt.correct{border-color:var(--green)!important;background:rgba(16,185,129,.11)!important;}
+.opt.correct .opt-ltr{background:var(--green);border-color:var(--green);color:#fff;}
+.opt.wrong{border-color:var(--red)!important;background:rgba(239,68,68,.11)!important;}
+.opt.wrong .opt-ltr{background:var(--red);border-color:var(--red);color:#fff;}
+.opt.dim{opacity:.32;}
+.opt:disabled{cursor:default;}
+
+.feedback{flex-shrink:0;margin:0 14px 10px;border-radius:12px;padding:11px 14px;
+  font-size:.83rem;font-weight:600;display:none;align-items:flex-start;gap:8px;line-height:1.4;}
+.feedback.show{display:flex;}
+.feedback.ok{background:rgba(16,185,129,.12);border:1px solid rgba(16,185,129,.28);color:#6ee7b7;}
+.feedback.no{background:rgba(239,68,68,.1);border:1px solid rgba(239,68,68,.28);color:#fca5a5;}
+
+.q-bottom{flex-shrink:0;padding:11px 14px;border-top:1px solid var(--border);
+  background:rgba(6,9,16,.97);backdrop-filter:blur(14px);
+  display:flex;gap:9px;}
+.btn-nav{flex:1;padding:13px;border-radius:12px;border:none;cursor:pointer;
+  font-family:'Syne',sans-serif;font-size:.85rem;font-weight:700;letter-spacing:.3px;transition:all .2s;}
+.btn-nav:disabled{opacity:.28;cursor:not-allowed;}
+.btn-prev{background:rgba(255,255,255,.06);border:1px solid var(--border);color:var(--muted);}
+.btn-prev:not(:disabled):hover{background:rgba(255,255,255,.1);color:var(--text);}
+.btn-next-q{background:linear-gradient(135deg,#38bdf8,#8b5cf6);color:#fff;
+  box-shadow:0 2px 12px rgba(56,189,248,.2);}
+.btn-next-q:not(:disabled):hover{box-shadow:0 4px 20px rgba(56,189,248,.38);}
+.btn-submit-q{background:linear-gradient(135deg,#f97316,#f43f5e);color:#fff;
+  box-shadow:0 2px 12px rgba(249,115,22,.2);}
+.btn-submit-q:not(:disabled):hover{box-shadow:0 4px 20px rgba(249,115,22,.38);}
+
+/* ═══════════ RESULT ═══════════ */
+#s-result{padding:18px 14px 36px;align-items:center;overflow-y:auto;}
+.res-hero{text-align:center;margin-bottom:20px;max-width:460px;width:100%;}
+.res-emoji{font-size:54px;display:block;margin-bottom:8px;animation:bounce .9s ease infinite;}
+@keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}
+.res-title{font-family:'Syne',sans-serif;font-size:1.5rem;font-weight:800;}
+.res-sub{font-size:.79rem;color:var(--muted);margin-top:4px;}
+
+.donut-wrap{position:relative;width:130px;height:130px;margin:0 auto 18px;}
+.donut-wrap svg{transform:rotate(-90deg);}
+.donut-inner{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;}
+.donut-pct{font-family:'Syne',sans-serif;font-size:1.75rem;font-weight:800;}
+.donut-lbl{font-size:.62rem;color:var(--muted);letter-spacing:1px;margin-top:1px;}
+
+.res-stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:9px;
+  width:100%;max-width:460px;margin-bottom:18px;}
+.res-stat{background:var(--surface);border:1px solid var(--border);border-radius:14px;
+  padding:13px 6px;text-align:center;}
+.res-stat .n{font-family:'Syne',sans-serif;font-size:1.45rem;font-weight:800;}
+.res-stat .l{font-size:.62rem;color:var(--muted);letter-spacing:1px;text-transform:uppercase;margin-top:2px;}
+.nc{color:var(--green);}.nw{color:var(--red);}.nt{color:var(--acc);}
+
+.breakdown{width:100%;max-width:460px;margin-bottom:18px;
+  background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:16px;}
+.bk-title{font-family:'Syne',sans-serif;font-size:.72rem;font-weight:700;
+  color:var(--muted);letter-spacing:1.5px;text-transform:uppercase;margin-bottom:12px;}
+.bk-row{display:flex;align-items:center;gap:9px;margin-bottom:8px;}
+.bk-lbl{font-size:.68rem;color:var(--muted);width:52px;flex-shrink:0;}
+.bk-bar-wrap{flex:1;height:6px;background:rgba(255,255,255,.06);border-radius:6px;overflow:hidden;}
+.bk-bar{height:100%;border-radius:6px;transition:width 1s ease;}
+.bk-sc{font-size:.72rem;font-weight:600;width:36px;text-align:right;flex-shrink:0;}
+
+.review-wrap{width:100%;max-width:460px;}
+.rev-title{font-family:'Syne',sans-serif;font-size:.72rem;font-weight:700;
+  color:var(--muted);letter-spacing:1.5px;text-transform:uppercase;margin-bottom:12px;}
+.rev-item{border-radius:14px;padding:13px;margin-bottom:9px;border:1.5px solid;}
+.rev-item.rc{border-color:rgba(16,185,129,.28);background:rgba(16,185,129,.05);}
+.rev-item.rw{border-color:rgba(239,68,68,.28);background:rgba(239,68,68,.05);}
+.rev-item.rs{border-color:rgba(100,116,139,.18);background:rgba(100,116,139,.04);}
+.rev-q{font-size:.82rem;font-weight:500;line-height:1.5;margin-bottom:7px;}
+.rev-tags{display:flex;flex-wrap:wrap;gap:6px;}
+.rtag{font-size:.7rem;padding:3px 10px;border-radius:20px;font-weight:600;}
+.rtag.your{background:rgba(239,68,68,.14);color:#fca5a5;border:1px solid rgba(239,68,68,.22);}
+.rtag.corr{background:rgba(16,185,129,.14);color:#6ee7b7;border:1px solid rgba(16,185,129,.22);}
+.rtag.skip{background:rgba(100,116,139,.14);color:var(--muted);border:1px solid rgba(100,116,139,.2);}
+
+.btn-retake{width:100%;max-width:460px;padding:14px;margin-top:18px;
+  border-radius:14px;border:none;cursor:pointer;
+  font-family:'Syne',sans-serif;font-size:.93rem;font-weight:700;
+  background:linear-gradient(135deg,#f97316,#8b5cf6);color:#fff;
+  box-shadow:0 4px 18px rgba(249,115,22,.25);transition:all .2s;}
+.btn-retake:hover{transform:translateY(-2px);}
+
+/* CONFETTI */
+.conf-c{position:fixed;inset:0;pointer-events:none;z-index:999;overflow:hidden;}
+.cc{position:absolute;border-radius:2px;animation:cffall linear forwards;}
+@keyframes cffall{0%{opacity:1;transform:translateY(-10px) rotate(0deg)}
+100%{opacity:0;transform:translateY(110vh) rotate(520deg)}}
+
+::-webkit-scrollbar{width:4px;}
+::-webkit-scrollbar-track{background:transparent;}
+::-webkit-scrollbar-thumb{background:rgba(255,255,255,.09);border-radius:4px;}
+</style>
+</head>
+<body>
+<div class="orb orb1"></div>
+<div class="orb orb2"></div>
+<div class="orb orb3"></div>
+<div class="conf-c" id="confetti"></div>
+
+<!-- ══ WELCOME ══ -->
+<div class="screen active" id="s-welcome">
+  <div class="brand">
+    <span class="brand-icon">⚡</span>
+    <div class="brand-title">ADLD Quiz</div>
+    <div class="brand-sub">Applied Digital Logic Design</div>
+    <div class="brand-course">ECE 101 · 2025-26 Odd Semester · Unit-wise</div>
+  </div>
+
+  <div class="name-card">
+    <div class="lbl">Your Name</div>
+    <input class="name-inp" id="nameInp" type="text" placeholder="Enter your full name…" maxlength="40" autocomplete="off"/>
+  </div>
+
+  <div class="sec-title">Select Unit</div>
+  <div class="units-grid" id="unitsGrid"></div>
+  <button class="btn-start" id="btnStart" disabled onclick="startQuiz()">🚀 Start Quiz</button>
+</div>
+
+<!-- ══ QUIZ ══ -->
+<div class="screen" id="s-quiz">
+  <div class="quiz-layout">
+    <div class="q-topbar">
+      <div class="q-player">👤 <b id="qPlayerName">—</b></div>
+      <div class="q-timer" id="timerBox">⏱ <span id="timerTxt">30:00</span></div>
+    </div>
+    <div class="q-progress">
+      <div class="prog-row">
+        <span id="progLabel">Q 1 / 20</span>
+        <span id="progAns">0 answered</span>
+      </div>
+      <div class="prog-track"><div class="prog-fill" id="progFill" style="width:0%"></div></div>
+    </div>
+    <div class="q-body" id="qBody">
+      <div class="q-unit-tag" id="qUnitTag"></div>
+      <div class="q-number" id="qNum"></div>
+      <div class="q-text" id="qText"></div>
+      <div class="opts" id="optsGrid"></div>
+    </div>
+    <div class="feedback" id="feedback"></div>
+    <div class="q-bottom">
+      <button class="btn-nav btn-prev" id="btnPrev" onclick="prevQ()">← Back</button>
+      <button class="btn-nav btn-next-q" id="btnNext" disabled onclick="nextQ()">Next →</button>
+      <button class="btn-nav btn-submit-q" id="btnSubmit" style="display:none" onclick="submitQuiz()">Submit ✓</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ RESULT ══ -->
+<div class="screen" id="s-result">
+  <div class="res-hero">
+    <span class="res-emoji" id="resEmoji">🏆</span>
+    <div class="res-title" id="resTitle">Well Done!</div>
+    <div class="res-sub" id="resSub"></div>
+  </div>
+  <div class="donut-wrap">
+    <svg width="130" height="130" viewBox="0 0 130 130">
+      <circle cx="65" cy="65" r="55" stroke="rgba(255,255,255,.06)" stroke-width="11" fill="none"/>
+      <circle id="donutRing" cx="65" cy="65" r="55" stroke="url(#dg)" stroke-width="11" fill="none"
+        stroke-linecap="round" stroke-dasharray="345.4" stroke-dashoffset="345.4"/>
+      <defs>
+        <linearGradient id="dg" x1="0%" y1="0%" x2="100%" y2="0%">
+          <stop offset="0%" stop-color="#f97316"/><stop offset="100%" stop-color="#8b5cf6"/>
+        </linearGradient>
+      </defs>
+    </svg>
+    <div class="donut-inner">
+      <div class="donut-pct" id="donutPct">0%</div>
+      <div class="donut-lbl">SCORE</div>
+    </div>
+  </div>
+  <div class="res-stats">
+    <div class="res-stat"><div class="n nt" id="rTotal">0</div><div class="l">Total</div></div>
+    <div class="res-stat"><div class="n nc" id="rCorrect">0</div><div class="l">Correct</div></div>
+    <div class="res-stat"><div class="n nw" id="rWrong">0</div><div class="l">Wrong</div></div>
+  </div>
+  <div class="breakdown" id="breakdown"></div>
+  <div class="review-wrap">
+    <div class="rev-title">📋 Question Review</div>
+    <div id="revList"></div>
+  </div>
+  <button class="btn-retake" onclick="retake()">↩ Choose Another Unit</button>
+</div>
+
+<script>
+/* ══════════════════════════════════════════
+   ALL 5 UNITS — EXACT PDF ORDER
+══════════════════════════════════════════ */
+const UNITS = [
+
+/* ── UNIT 1 ── */
+{
+  id:1, label:"Unit 1", color:"#f97316", icon:"🔢",
+  name:"Number Systems & Logic Gates",
+  qs:[
+    {q:"Which of the following is true about analog signals?",
+     o:["They have discrete values",
+        "They represent data using binary numbers",
+        "They vary continuously over time",
+        "They are only used in computers"], a:2},
+    {q:"Digital signals are preferred over analog signals in computers because:",
+     o:["They are continuous",
+        "They are immune to noise",
+        "They are slower",
+        "They use infinite levels of voltage"], a:1},
+    {q:"The binary equivalent of the decimal number 13 is:",
+     o:["1011","1101","1001","1110"], a:1},
+    {q:"Which of the following is a valid octal number?",
+     o:["178","88","725","91"], a:2},
+    {q:"The hexadecimal number 1A is equivalent to the decimal:",
+     o:["26","27","18","16"], a:0},
+    {q:"What is the result of 1011 + 1101 in binary?",
+     o:["10111","11000","11100","10000"], a:1},
+    {q:"What is 1101 - 101 in binary?",
+     o:["1000","1010","1110","1001"], a:0},
+    {q:"Which logic gate gives a HIGH output only when all inputs are HIGH?",
+     o:["OR","NAND","AND","XOR"], a:2},
+    {q:"The output of a NOT gate is:",
+     o:["Always 1",
+        "The same as the input",
+        "The complement of the input",
+        "0 if input is 0"], a:2},
+    {q:"According to Boolean algebra, A + A = ?",
+     o:["0","A","1","A'"], a:1},
+    {q:"A don't care condition (X) can be treated as:",
+     o:["Always 0",
+        "Always 1",
+        "Either 0 or 1, based on simplification",
+        "Eliminated"], a:2},
+    {q:"A completely specified function means:",
+     o:["Don't care conditions are present",
+        "All input combinations have defined output",
+        "Some outputs are unknown",
+        "No inputs are present"], a:1},
+    {q:"Incompletely specified Boolean functions are represented using:",
+     o:["Only minterms",
+        "Don't care conditions",
+        "Binary only",
+        "SOP form only"], a:1},
+    {q:"What is the binary equivalent of the octal number 17?",
+     o:["1111","11001","10001","1000"], a:2},
+    {q:"Which logic gate gives a LOW output only when all inputs are HIGH?",
+     o:["NAND","NOR","XOR","XNOR"], a:0},
+    {q:"\"Don't care\" conditions in Boolean expressions are used for:",
+     o:["Increasing circuit cost",
+        "Optimising the logic function",
+        "Removing minterms",
+        "Adding extra inputs"], a:1},
+    {q:"Convert the hexadecimal number 3F.A to its binary equivalent:",
+     o:["111111.101","111111.110","111110.101","111111.111"], a:0},
+    {q:"The output of the logic circuit with inputs A, B, and C connected to a NAND gate, followed by a NOT gate, is equivalent to:",
+     o:["A + B + C","ABC","A ⊕ B ⊕ C","A' + B' + C'"], a:1},
+    {q:"What is the hexadecimal equivalent of the binary number 11110110.1101?",
+     o:["F6.D","E7.6","D7.1","F5.C"], a:0},
+    {q:"What is the number of minterms in a 4-variable Boolean function?",
+     o:["4","8","16","32"], a:2},
+  ]
+},
+
+/* ── UNIT 2 ── */
+{
+  id:2, label:"Unit 2", color:"#06b6d4", icon:"🗺️",
+  name:"Boolean Algebra & K-Map Simplification",
+  qs:[
+    {q:"Simplify the expression using Boolean algebra: AB + A'B + AB'",
+     o:["A + B","B' + A'","A ⊕ B","A + B'"], a:0},
+    {q:"What is the simplified form of the Boolean expression: A + AB",
+     o:["B","A","AB","A + B"], a:1},
+    {q:"Which of the following is a valid group in a K-map?",
+     o:["3 adjacent 1s",
+        "Diagonal grouping",
+        "2, 4, or 8 adjacent 1s",
+        "Random 1s"], a:2},
+    {q:"What is the simplified expression from a 3-variable K-map for A, B, C with minterms 1, 3, 5, and 7?",
+     o:["A'B'","B","C","B + C"], a:2},
+    {q:"The Quine-McCluskey method is also known as:",
+     o:["Algebraic method","Tabular method","Karnaugh method","DeMorgan method"], a:1},
+    {q:"The function F = A' + B can be implemented using:",
+     o:["NOT and OR gates","AND and NOT gates","NOR only","NAND only"], a:0},
+    {q:"What is the complement of the Boolean expression A + B?",
+     o:["A' + B'","AB","A'B'","A + B'"], a:2},
+    {q:"A 4-variable K-map has how many cells?",
+     o:["8","16","32","64"], a:1},
+    {q:"Which of the following is not a valid group in a 4-variable K-map?",
+     o:["1 cell","2 cells","5 cells","8 cells"], a:2},
+    {q:"In Quine-McCluskey, a table entry with two '-'s represents:",
+     o:["One minterm","Two minterms","Four minterms","Don't care term"], a:2},
+    {q:"Universal gates can be used to build:",
+     o:["Any logic circuit",
+        "Only SOP forms",
+        "Only combinational logic",
+        "Only arithmetic circuits"], a:0},
+    {q:"Which of the following statements is true regarding the function F = AB + A'B + AB' + A'B'?",
+     o:["F is always equal to 1",
+        "F = A + B",
+        "F simplifies to A + B",
+        "F simplifies to A ⊕ B"], a:0},
+    {q:"The circuit implementing F = A'B + AB' is called:",
+     o:["XNOR","NOR","XOR","NAND"], a:2},
+    {q:"In the Quine-McCluskey method, what is the significance of a term that covers both minterm 5 (0101) and minterm 7 (0111)?",
+     o:["Difference in 2 bits",
+        "Invalid pairing",
+        "Valid pairing with one variable eliminated",
+        "Group with don't care"], a:2},
+    {q:"A group of eight 1s in a 4-variable K-map represents:",
+     o:["A single literal",
+        "A product term with two literals",
+        "A don't care",
+        "A constant 1"], a:0},
+    {q:"A function F(A,B,C) has minterms 0, 1, 2, 5, and don't-care terms 3, 7. What is the minimized expression using K-map?",
+     o:["A'C' + B","A' + B","A'C + B'C'","A' + C"], a:3},
+    {q:"In the Quine-McCluskey method, the initial grouping is based on:",
+     o:["Output values",
+        "Number of variables",
+        "Number of 1's in the binary representation of minterms",
+        "Prime implicants"], a:2},
+    {q:"The Quine-McCluskey method is primarily used for:",
+     o:["Converting binary to decimal",
+        "Simplifying Boolean expressions",
+        "Designing flip-flops",
+        "Building combinational circuits"], a:1},
+    {q:"What is the output of the Boolean function F = A.(B + C) when A = 1, B = 0, and C = 1?",
+     o:["0","1","Undefined","Cannot be determined"], a:1},
+    {q:"Which of the following is true about group formation in K-maps?",
+     o:["Groups must include diagonal cells",
+        "Groups can include only 2 minterms",
+        "Groups must be powers of 2",
+        "Groups can overlap only once"], a:2},
+  ]
+},
+
+/* ── UNIT 3 ── */
+{
+  id:3, label:"Unit 3", color:"#8b5cf6", icon:"🔌",
+  name:"Combinational Logic Circuits",
+  qs:[
+    {q:"Combinational circuits are defined as those whose output:",
+     o:["Depends on both present and past inputs",
+        "Depends only on current inputs",
+        "Depends only on clock pulses",
+        "Depends on feedback"], a:1},
+    {q:"A combinational circuit has:",
+     o:["Memory elements",
+        "Feedback paths",
+        "No memory and no feedback",
+        "Clock signal to control output"], a:2},
+    {q:"The basic building blocks of combinational logic include:",
+     o:["Flip-flops","Latches","Logic gates","Registers"], a:2},
+    {q:"A half adder has how many inputs and outputs?",
+     o:["2 inputs, 1 output",
+        "2 inputs, 2 outputs",
+        "1 input, 2 outputs",
+        "3 inputs, 1 output"], a:1},
+    {q:"The output expressions for a half adder are:",
+     o:["Sum = A XOR B; Carry = A AND B",
+        "Sum = A OR B; Carry = A AND B",
+        "Sum = A XOR B; Carry = A OR B",
+        "Sum = A AND B; Carry = A OR B"], a:0},
+    {q:"Which gate combination best describes the carry-out of a full adder?",
+     o:["AB + BC + AC","A ⊕ B","A ⊕ B ⊕ Cin","A + B + C"], a:0},
+    {q:"A 4-bit parallel adder adds:",
+     o:["4 bits to a 1-bit number",
+        "4 bits + 4 bits",
+        "2 bits at a time",
+        "1 bit per clock"], a:1},
+    {q:"A half subtractor produces:",
+     o:["Difference and Sum",
+        "Difference and Borrow",
+        "Carry and Sum",
+        "Borrow and Carry"], a:1},
+    {q:"In a half subtractor, the borrow output is:",
+     o:["A'B","AB'","A XOR B","A AND B"], a:0},
+    {q:"Which of the following is not an output of a comparator?",
+     o:["A = B","A > B","A < B","A XOR B"], a:3},
+    {q:"A 4-bit comparator compares:",
+     o:["One 4-bit input with 1-bit",
+        "Two 4-bit binary numbers",
+        "Four 1-bit numbers",
+        "Two decimal numbers"], a:1},
+    {q:"A 3-to-8 line decoder has:",
+     o:["3 inputs and 8 outputs",
+        "8 inputs and 3 outputs",
+        "3 inputs and 3 outputs",
+        "8 inputs and 1 output"], a:0},
+    {q:"An 8-to-3 encoder has:",
+     o:["8 inputs, 3 outputs",
+        "3 inputs, 8 outputs",
+        "3 inputs, 3 outputs",
+        "2 outputs, 4 inputs"], a:0},
+    {q:"A multiplexer:",
+     o:["Selects one input from many inputs",
+        "Sends multiple outputs to one input",
+        "Adds two binary numbers",
+        "Compares two numbers"], a:0},
+    {q:"A 4-to-1 multiplexer has how many select lines?",
+     o:["1","2","3","4"], a:1},
+    {q:"The number of input lines in an 8:1 multiplexer is:",
+     o:["8","3","4","2"], a:0},
+    {q:"A multiplexer works as a:",
+     o:["Data distributor","Data selector","Decoder","Comparator"], a:1},
+    {q:"A 16-to-1 multiplexer has how many select lines?",
+     o:["3","4","5","2"], a:1},
+    {q:"A multiplexer can be used to implement:",
+     o:["Latches","Flip-flops","Any combinational function","Only parity generator"], a:2},
+    {q:"The output of a half subtractor when A = 0 and B = 1 is:",
+     o:["Diff = 1, Borrow = 1",
+        "Diff = 0, Borrow = 1",
+        "Diff = 1, Borrow = 0",
+        "Diff = 0, Borrow = 0"], a:0},
+  ]
+},
+
+/* ── UNIT 4 ── */
+{
+  id:4, label:"Unit 4", color:"#10b981", icon:"🔄",
+  name:"Latches & Flip-Flops",
+  qs:[
+    {q:"A bistable circuit can be used as:",
+     o:["Decoder","Counter","Memory element","Comparator"], a:2},
+    {q:"The main difference between a latch and a flip-flop is:",
+     o:["Clock dependency","Output type","Number of inputs","Number of states"], a:0},
+    {q:"In an SR latch made from NOR gates, if S = 1 and R = 0, the output is:",
+     o:["Q = 1, Q' = 0","Q = 0, Q' = 1","Q = Q' = 1","Q = Q' = 0"], a:0},
+    {q:"What is the characteristic equation of the SR flip-flop?",
+     o:["Q⁺ = R + S","Q⁺ = Q","Q⁺ = S + R'Q","Q⁺ = S + R'"], a:2},
+    {q:"The purpose of the master-slave configuration is to:",
+     o:["Reduce cost",
+        "Prevent the race-around condition",
+        "Increase speed",
+        "Increase invalid states"], a:1},
+    {q:"Which equation correctly describes the next state of a T flip-flop?",
+     o:["Q⁺ = Q","Q⁺ = D","Q⁺ = T ⊕ Q","Q⁺ = T + Q"], a:2},
+    {q:"If T = 1 in a T flip-flop, what is the next output state?",
+     o:["Set","Reset","No change","Toggle"], a:3},
+    {q:"The expression Q⁺ = Q indicates that:",
+     o:["The flip-flop toggles",
+        "The output remains unchanged",
+        "The flip-flop resets",
+        "The flip-flop sets"], a:1},
+    {q:"In a JK flip-flop, if J and K inputs remain high for a long duration, what will happen?",
+     o:["Flip-flop will latch",
+        "Flip-flop will toggle continuously",
+        "Outputs freeze",
+        "Nothing"], a:1},
+    {q:"From the characteristic equation of a JK flip-flop, deduce Q⁺ if Q = 1, J = 1, K = 0.",
+     o:["1","0","Toggle","Invalid"], a:0},
+    {q:"What is the output of a JK flip-flop with J = 0, K = 1, and initial state Q = 1?",
+     o:["0","1","Toggles","Undefined"], a:0},
+    {q:"The JK flip-flop behaves like a T flip-flop when:",
+     o:["J = 1, K = 0","J = K = 1","J = 0, K = 1","J = K = 0"], a:1},
+    {q:"To convert a SR flip-flop to a D flip-flop, connect:",
+     o:["S = D, R = D'","S = D, R = 0","S = D', R = D","S = 1, R = 1"], a:0},
+    {q:"The characteristic equation of a D flip-flop is:",
+     o:["Q⁺ = D","Q⁺ = T ⊕ Q","Q⁺ = JQ' + K'Q","Q⁺ = S + R'"], a:0},
+    {q:"A bistable element is a circuit that has:",
+     o:["One stable state","Two stable states","No stable state","Multiple outputs"], a:1},
+    {q:"A D flip-flop eliminates the invalid state of:",
+     o:["SR flip-flop","JK flip-flop","T flip-flop","Master-slave"], a:0},
+    {q:"The slave in a master-slave JK flip-flop is enabled when:",
+     o:["The clock is HIGH",
+        "The clock is LOW",
+        "The clock is toggled",
+        "The clock is stable"], a:1},
+    {q:"If T = 0 in a T flip-flop, what is the next output state?",
+     o:["Set","Reset","No change","Toggle"], a:2},
+    {q:"In an SR latch made from NOR gates, if S = 0 and R = 1, the output is:",
+     o:["Q = 1, Q' = 0","Q = 0, Q' = 1","Q = Q' = 1","Q = Q' = 0"], a:1},
+    {q:"JK flip-flops are preferred over SR flip-flops because:",
+     o:["They are cheaper",
+        "They eliminate race conditions",
+        "They eliminate the invalid state",
+        "They are faster"], a:2},
+  ]
+},
+
+/* ── UNIT 5 ── */
+{
+  id:5, label:"Unit 5", color:"#f43f5e", icon:"🔁",
+  name:"Shift Registers & Counters",
+  qs:[
+    {q:"A 4-bit shift register using D flip-flops can store:",
+     o:["2 bits","8 bits","4 bits","16 bits"], a:2},
+    {q:"In a serial-in serial-out (SISO) shift register using D flip-flops, data is:",
+     o:["Loaded in parallel and retrieved in serial",
+        "Loaded in serial and retrieved in serial",
+        "Loaded in parallel and retrieved in parallel",
+        "Randomly loaded and retrieved"], a:1},
+    {q:"In a right shift register using D flip-flops, data moves:",
+     o:["From right to left","From left to right","Bi-directionally","Randomly"], a:1},
+    {q:"A synchronous MOD-16 counter uses how many flip-flops?",
+     o:["4","3","5","6"], a:0},
+    {q:"A MOD-5 synchronous counter cycles through how many states?",
+     o:["4","10","6","5"], a:3},
+    {q:"Synchronous counter design often uses Karnaugh maps to:",
+     o:["Store logic","Identify hazards","Simplify D/T input logic","Generate toggles"], a:2},
+    {q:"A synchronous counter designed using D flip-flops counts 000 → 001 → 010 → 011. This is:",
+     o:["MOD-3","MOD-4","MOD-2","Ring counter"], a:1},
+    {q:"For a MOD-6 counter using T flip-flops, how many flip-flops are required?",
+     o:["2","3","4","6"], a:1},
+    {q:"Which is true about synchronous counters?",
+     o:["Trigger on random edges",
+        "No timing control",
+        "All flip-flops are triggered at the same time",
+        "Require fewer gates than ripple"], a:2},
+    {q:"For a synchronous 4-bit up-counter using T flip-flops, the T inputs should be:",
+     o:["All 1",
+        "T₀ = 1, T₁ = Q₀, T₂ = Q₀·Q₁, T₃ = Q₀·Q₁·Q₂",
+        "T = Q",
+        "Tied to ground"], a:1},
+    {q:"In a synchronous counter, all flip-flops are triggered by:",
+     o:["Their Q output","Feedback logic","A ring oscillator","The same clock signal"], a:3},
+    {q:"A 3-bit ripple down-counter using T flip-flops starts at 111. Next state?",
+     o:["000","110","001","011"], a:1},
+    {q:"What is the T input for each T flip-flop in a binary ripple counter?",
+     o:["1","0","Tied to Q of the previous","Alternating 1 and 0"], a:0},
+    {q:"In a ripple counter, each flip-flop is triggered by:",
+     o:["A global clock",
+        "Its clock",
+        "The output of the previous flip-flop",
+        "Tied to logic 1"], a:2},
+    {q:"In an asynchronous 3-bit up-counter using T flip-flops, how many states are possible?",
+     o:["4","6","8","16"], a:2},
+    {q:"An asynchronous counter is also called:",
+     o:["Ripple counter","Ring counter","Binary counter","Modulo counter"], a:0},
+    {q:"Which type of shift register can perform both left and right shifts?",
+     o:["SISO","PIPO","SIPO","Bidirectional"], a:3},
+    {q:"A parallel-in, parallel-out (PIPO) shift register behaves like:",
+     o:["Memory","Counter","Encoder","Demux"], a:0},
+    {q:"The output of each D flip-flop in a shift register is connected to:",
+     o:["The clock input of the next",
+        "The D input of the next",
+        "The Q' of the previous",
+        "Ground"], a:1},
+    {q:"In a shift register, which flip-flop is best suited?",
+     o:["T","D","SR","JK"], a:1},
+  ]
+}
+];
+
+const LTRS=["A","B","C","D"];
+let playerName="",selUnit=null,questions=[],current=0,answers=[],timerSec=0,timerInt=null;
+
+/* BUILD CARDS */
+const grid=document.getElementById("unitsGrid");
+UNITS.forEach(u=>{
+  const c=document.createElement("div");
+  c.className=`unit-card u${u.id}`;
+  c.innerHTML=`<div class="u-icon">${u.icon}</div>
+    <div class="u-info">
+      <div class="u-label">${u.label} – ${u.name}</div>
+      <div class="u-meta">${u.qs.length} questions · 30 min timer</div>
+    </div>
+    <div class="u-check">✓</div>`;
+  c.onclick=()=>selectUnit(u.id);
+  grid.appendChild(c);
+});
+
+document.getElementById("nameInp").addEventListener("input",checkStart);
+
+function selectUnit(id){
+  selUnit=id;
+  document.querySelectorAll(".unit-card").forEach(c=>c.classList.remove("sel"));
+  document.querySelectorAll(".unit-card")[UNITS.findIndex(u=>u.id===id)].classList.add("sel");
+  checkStart();
+}
+function checkStart(){
+  const n=document.getElementById("nameInp").value.trim();
+  document.getElementById("btnStart").disabled=!(n.length>=2&&selUnit);
+}
+
+/* START */
+function startQuiz(){
+  playerName=document.getElementById("nameInp").value.trim();
+  const unit=UNITS.find(u=>u.id===selUnit);
+  questions=[...unit.qs];
+  answers=new Array(questions.length).fill(null);
+  current=0;
+  document.getElementById("qPlayerName").textContent=playerName;
+  document.getElementById("progFill").style.background=unit.color;
+  showScreen("s-quiz");
+  startTimer();
+  renderQ();
+}
+
+function showScreen(id){
+  document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));
+  document.getElementById(id).classList.add("active");
+}
+
+/* TIMER */
+function startTimer(){
+  timerSec=30*60;
+  clearInterval(timerInt);
+  timerInt=setInterval(()=>{
+    timerSec--;
+    const m=String(Math.floor(timerSec/60)).padStart(2,"0");
+    const s=String(timerSec%60).padStart(2,"0");
+    document.getElementById("timerTxt").textContent=`${m}:${s}`;
+    document.getElementById("timerBox").classList.toggle("warn",timerSec<=300);
+    if(timerSec<=0){clearInterval(timerInt);submitQuiz();}
+  },1000);
+}
+
+/* RENDER */
+function renderQ(){
+  const unit=UNITS.find(u=>u.id===selUnit);
+  const q=questions[current];
+  const ua=answers[current];
+  const isAns=ua!==null;
+  const done=answers.filter(a=>a!==null).length;
+  const pct=Math.round((current/questions.length)*100);
+
+  document.getElementById("progLabel").textContent=`Q ${current+1} / ${questions.length}`;
+  document.getElementById("progAns").textContent=`${done} answered`;
+  document.getElementById("progFill").style.width=pct+"%";
+
+  const tag=document.getElementById("qUnitTag");
+  tag.textContent=`${unit.label} – ${unit.name}`;
+  tag.style.cssText=`background:${unit.color}1a;color:${unit.color};border:1px solid ${unit.color}40;`;
+
+  document.getElementById("qNum").textContent=`QUESTION ${String(current+1).padStart(2,"0")} OF ${questions.length}`;
+  document.getElementById("qText").textContent=q.q;
+  document.getElementById("qBody").scrollTop=0;
+
+  const og=document.getElementById("optsGrid");og.innerHTML="";
+  q.o.forEach((opt,i)=>{
+    const btn=document.createElement("button");
+    btn.className="opt";
+    btn.innerHTML=`<span class="opt-ltr">${LTRS[i]}</span><span>${opt}</span>`;
+    if(isAns){
+      btn.disabled=true;
+      if(i===q.a) btn.classList.add("correct");
+      else if(i===ua) btn.classList.add("wrong");
+      else btn.classList.add("dim");
+    } else {
+      btn.onclick=()=>selectAns(i);
+    }
+    og.appendChild(btn);
+  });
+
+  const fb=document.getElementById("feedback");
+  fb.className="feedback";
+  if(isAns){
+    const ok=ua===q.a;
+    fb.className=`feedback show ${ok?"ok":"no"}`;
+    fb.innerHTML=ok?"✅ Correct! Well done!":"❌ Wrong! Correct answer: <b>"+q.o[q.a]+"</b>";
+  }
+
+  document.getElementById("btnPrev").disabled=current===0;
+  const isLast=current===questions.length-1;
+  document.getElementById("btnNext").style.display=isLast?"none":"block";
+  document.getElementById("btnSubmit").style.display=isLast?"block":"none";
+  document.getElementById("btnNext").disabled=!isAns;
+  document.getElementById("btnSubmit").disabled=!isAns;
+}
+
+function selectAns(i){
+  if(answers[current]!==null)return;
+  answers[current]=i;
+  renderQ();
+}
+function prevQ(){if(current>0){current--;renderQ();}}
+function nextQ(){if(current<questions.length-1){current++;renderQ();}}
+
+/* SUBMIT */
+function submitQuiz(){
+  clearInterval(timerInt);
+  buildResults();
+  showScreen("s-result");
+}
+
+function buildResults(){
+  const unit=UNITS.find(u=>u.id===selUnit);
+  const total=questions.length;
+  const correct=questions.filter((q,i)=>answers[i]===q.a).length;
+  const wrong=questions.filter((q,i)=>answers[i]!==null&&answers[i]!==q.a).length;
+  const pct=Math.round((correct/total)*100);
+
+  document.getElementById("rTotal").textContent=total;
+  document.getElementById("rCorrect").textContent=correct;
+  document.getElementById("rWrong").textContent=wrong;
+  document.getElementById("donutPct").textContent=pct+"%";
+
+  let emoji="🏆",title="Outstanding!";
+  if(pct>=80){emoji="🏆";title="Outstanding!";}
+  else if(pct>=60){emoji="🎯";title="Well Done!";}
+  else if(pct>=40){emoji="📚";title="Keep Studying!";}
+  else{emoji="💪";title="Keep Practicing!";}
+  document.getElementById("resEmoji").textContent=emoji;
+  document.getElementById("resTitle").textContent=title;
+  document.getElementById("resSub").textContent=`${playerName} · ${unit.label}: ${unit.name}`;
+
+  const circ=2*Math.PI*55;
+  const ring=document.getElementById("donutRing");
+  ring.style.strokeDasharray=circ;
+  ring.style.strokeDashoffset=circ;
+  ring.style.stroke=unit.color;
+  ring.style.transition="none";
+  setTimeout(()=>{
+    ring.style.transition="stroke-dashoffset 1.5s ease";
+    ring.style.strokeDashoffset=circ-(pct/100)*circ;
+  },200);
+
+  /* Breakdown by 5-Q blocks */
+  const bk=document.getElementById("breakdown");
+  bk.innerHTML=`<div class="bk-title">Performance by Block</div>`;
+  const bs=5;
+  for(let s=0;s<total;s+=bs){
+    const e=Math.min(s+bs,total);
+    let bc=0;for(let j=s;j<e;j++){if(answers[j]===questions[j].a)bc++;}
+    const cnt=e-s,bp=Math.round((bc/cnt)*100);
+    const row=document.createElement("div");row.className="bk-row";
+    row.innerHTML=`<div class="bk-lbl">Q${s+1}–${e}</div>
+      <div class="bk-bar-wrap"><div class="bk-bar" style="width:0%;background:${unit.color}" data-w="${bp}"></div></div>
+      <div class="bk-sc" style="color:${unit.color}">${bc}/${cnt}</div>`;
+    bk.appendChild(row);
+  }
+  setTimeout(()=>{document.querySelectorAll(".bk-bar").forEach(b=>{b.style.width=b.dataset.w+"%";});},420);
+
+  /* Review */
+  const rl=document.getElementById("revList");rl.innerHTML="";
+  questions.forEach((q,i)=>{
+    const ua=answers[i];const ok=ua===q.a;const skip=ua===null;
+    const div=document.createElement("div");
+    div.className=`rev-item ${skip?"rs":ok?"rc":"rw"}`;
+    const qShort=q.q.length>90?q.q.slice(0,90)+"…":q.q;
+    let tags="";
+    if(!skip&&!ok) tags+=`<span class="rtag your">Your: ${q.o[ua]}</span>`;
+    tags+=`<span class="rtag corr">${ok?"✓ ":"Correct: "}${q.o[q.a]}</span>`;
+    if(skip) tags+=`<span class="rtag skip">Not answered</span>`;
+    div.innerHTML=`<div class="rev-q">${skip?"⬜":ok?"✅":"❌"} Q${i+1}. ${qShort}</div><div class="rev-tags">${tags}</div>`;
+    rl.appendChild(div);
+  });
+
+  if(pct>=60) launchConfetti();
+}
+
+function launchConfetti(){
+  const c=document.getElementById("confetti");c.innerHTML="";
+  const cols=["#f97316","#06b6d4","#8b5cf6","#10b981","#f43f5e","#fbbf24"];
+  for(let i=0;i<75;i++){
+    const el=document.createElement("div");el.className="cc";
+    el.style.cssText=`left:${Math.random()*100}%;background:${cols[i%cols.length]};
+      animation-duration:${2+Math.random()*3}s;animation-delay:${Math.random()*1.5}s;
+      width:${5+Math.random()*7}px;height:${5+Math.random()*6}px;`;
+    c.appendChild(el);
+  }
+  setTimeout(()=>c.innerHTML="",7000);
+}
+
+function retake(){showScreen("s-welcome");}
+</script>
+</body>
+</html>
